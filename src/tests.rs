@@ -370,6 +370,26 @@ fn feature_is_valid_url_test() {
     assert!(SupportedDb::Sqlite.is_valid_url(&p.to_string_lossy().to_string()));
     std::fs::remove_file(&p).unwrap();
     assert!(!SupportedDb::Sqlite.is_valid_url(&"no-such-file-marg-test".to_string()));
+    // [db] MySQL's and MariaDB's, and Oracle's, by their prefix
+    assert!(SupportedDb::Mysql.is_valid_url(&"mysql://u@h/d".to_string()));
+    assert!(SupportedDb::Mysql.is_valid_url(&"mariadb://u@h/d".to_string()));
+    assert!(!SupportedDb::Mysql.is_valid_url(&"postgresql://u@h/d".to_string()));
+    assert!(SupportedDb::Oracle.is_valid_url(&"oracle://u@h:1521/svc".to_string()));
+    assert!(!SupportedDb::Oracle.is_valid_url(&"mysql://u@h/d".to_string()));
+}
+
+/// [db] each database's local default URL and the variable its password is read from
+#[test]
+fn feature_defaults_by_database_test() {
+    assert_eq!(SupportedDb::Mysql.default_url("app"), "mysql://app@localhost/mysql?socket=/var/run/mysqld/mysqld.sock");
+    assert_eq!(SupportedDb::Oracle.default_url("app"), "");
+    assert!(SupportedDb::Postgres.default_url("app").starts_with("postgresql://app:"));
+    assert_eq!(SupportedDb::Mysql.env_pwd(), "MYSQL_PWD");
+    assert_eq!(SupportedDb::Oracle.env_pwd(), "");
+    assert_eq!(SupportedDb::Postgres.env_pwd(), "PGPASSWORD");
+    assert_eq!(SupportedDb::Sqlite.env_pwd(), "PGPASSWORD");
+    // a mysql URL's database, as a postgres one's
+    assert_eq!(crate::db_name("mysql://u@h:3306/shop"), Some("shop".to_string()));
 }
 
 #[test]

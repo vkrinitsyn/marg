@@ -39,6 +39,25 @@ default ([how the apps start](https://docs.dbinvent.com/yt/guide/app-start)).
 
 support external app execution (az acc) for a password (token) acquisition
 
+## Features
+
+One database's feature a binary, PostgreSQL's by default (`default = ["postgres"]`): the
+URL it recognizes among the arguments, its local default, and the variable its password is
+read from.
+
+| Feature | URL | Local default | Password from |
+|---|---|---|---|
+| `postgres` (default) | `postgresql://` | the local socket, as `$USER`, database `postgres` | `PGPASSWORD` |
+| `sqlite` | a file that exists, or `Data Source=...` | none | `PGPASSWORD` |
+| `mysql` | `mysql://`, `mariadb://` | the local socket, as `$USER`, database `mysql` | `MYSQL_PWD` |
+| `oracle` | `oracle://` | none: the service is always named | none: the URL or the secret |
+
+A binary for another database leaves the default out - `default-features = false, features =
+["mysql"]` - since the features add up and the first of them, in the table's order, is the one
+used [review 2026-11-18]. With none of them, the first argument is the connection URL, whatever it
+is. The others:
+`token`, `key`, `keep_env_secret`, `gen_secret` (Cargo.toml).
+
 ## ArgConfig
 
 Parses app startup arguments into a structured config. 
@@ -98,7 +117,7 @@ not part of the password.
 
 ### Environment Variables
 
-- `PGPASSWORD` - PostgreSQL password (used to connect to DB)
+- `PGPASSWORD` - PostgreSQL password (used to connect to DB); `MYSQL_PWD` with the feature `mysql`
 - `PASSPHRASE` - Passphrase for RSA private key
 - `SECRET` - AES cipher secret; removed from env after reading (unless compiled with `keep_env_secret` feature)
 - `$USER` - Substituted into DB URL where `$USER` appears

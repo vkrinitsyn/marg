@@ -1,6 +1,6 @@
 [package]
 name = "marg"
-version = "0.4.7"
+version = "0.4.8"
 edition = "2024"
 authors = ["Vladimir Krinitsyn <v.krinitsyn@gmail.com>", "support@dbinvent.com"]
 license = "MIT"
@@ -22,6 +22,11 @@ default = ["postgres"]
 postgres = []
 #
 sqlite = []
+# [db] MySQL (and MariaDB) and Oracle: their URLs (mysql://, mariadb://, oracle://), MySQL's
+# local default and password variable - one database's feature a binary (owner, 2026-11-17),
+# with default-features = false: the first enabled of postgres, sqlite, mysql, oracle is used
+mysql = []
+oracle = []
 
 # pull temorary password, like session token from a script run
 token = []
