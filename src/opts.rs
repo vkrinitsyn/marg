@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 // @cladue
 /// Option values to consume flags:
 /// - -v or --verbose or --debug

@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 use std::time::{Duration, Instant};
 #[cfg(feature="token")]
 use std::process::Command;

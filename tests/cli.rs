@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! Runs the built `marg` binary (src/main.rs) as a child process.
 //! Each test uses its own temp directory and passes env vars only to its child,
 //! so tests never race on the parent's environment.

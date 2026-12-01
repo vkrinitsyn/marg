@@ -1,3 +1,5 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
+mod banner;
 use base64::Engine;
 use marg::ArgConfig;
 
@@ -16,6 +18,8 @@ fn random_32_bytes_vec() -> Vec<u8> {
 }
 
 fn main() -> Result<(), String> {
+    // [banner] DBinvent's, on a console run only
+    banner::show("marg");
     let cfg = ArgConfig::from_args2(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))?;
 
     if let Some(secret) = &cfg.secret {
