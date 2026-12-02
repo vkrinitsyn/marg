@@ -1,0 +1,71 @@
+name: e2e
+
+# [e2e] End to end, as an application runs marg: an app of marg (examples/e2e.rs) and the marg
+# binary, each a process with its own command line, environment and config file - the defaults,
+# the file, the environment over it and the command line over both, $USER and the password in a
+# url, the refusals, SECRET, a token script, a key file, a generated secret (e2e/run.sh says what
+# is asserted). Once for each database feature: a binary has one.
+#
+# One line coverage: the tests and the e2e of the postgres build with token, key and gen_secret,
+# built for coverage (cargo llvm-cov show-env), one report over both. The gate starts at ci.yml's
+# 69% of the lines, to be raised to what this measures.
+on:
+  push:
+    branches-ignore: ["dependabot/**"]   # their pull request runs it
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      E2E_FEATURES: postgres token key gen_secret
+      E2E_WORK: ${{ github.workspace }}/e2e-work
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      # one step, so the coverage environment holds from the build to the report. The tests
+      # without token, as ci.yml: with it their token names run as commands
+      - name: the tests and the end to end, built for coverage
+        run: |
+          source <(cargo llvm-cov show-env --export-prefix)
+          cargo llvm-cov clean --workspace
+          cargo test --features key,gen_secret --no-fail-fast
+          cargo build --bins --example e2e --features token,key,gen_secret
+          e2e/run.sh
+          cargo llvm-cov report --summary-only | tail -3
+      - name: coverage check, unit and end to end, 69% of the lines
+        run: |
+          source <(cargo llvm-cov show-env --export-prefix)
+          cargo llvm-cov report --summary-only --fail-under-lines 69 | tail -1
+
+  # each database's binary: its own default, url form and password variable
+  databases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { features: "--no-default-features --features sqlite", e2e: "sqlite" }
+          - { features: "--no-default-features --features mysql", e2e: "mysql" }
+          - { features: "--no-default-features --features oracle", e2e: "oracle" }
+          - { features: "--features keep_env_secret", e2e: "postgres keep_env_secret" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --bins --example e2e ${{ matrix.features }}
+      - run: e2e/run.sh
+        env:
+          E2E_FEATURES: ${{ matrix.e2e }}
